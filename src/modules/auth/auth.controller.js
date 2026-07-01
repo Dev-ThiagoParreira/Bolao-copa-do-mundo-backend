@@ -82,3 +82,82 @@ export async function me(req, res, next) {
     return next(error);
   }
 }
+
+/**
+ * @swagger
+ * /auth/alterar-senha:
+ *   patch:
+ *     tags: [Auth]
+ *     summary: Alterar senha do usuário autenticado
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [senhaAtual, novaSenha]
+ *             properties:
+ *               senhaAtual: { type: string }
+ *               novaSenha: { type: string }
+ */
+export async function alterarSenha(req, res, next) {
+  try {
+    await authService.changePassword(req.user.id, req.body.senhaAtual, req.body.novaSenha);
+    return successResponse(res, null, 'Senha alterada com sucesso');
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * @swagger
+ * /auth/esqueci-senha:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Solicitar redefinição de senha
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email]
+ *             properties:
+ *               email: { type: string }
+ */
+export async function esqueciSenha(req, res, next) {
+  try {
+    const result = await authService.requestPasswordReset(req.body.email);
+    return successResponse(res, result, result.message);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * @swagger
+ * /auth/redefinir-senha:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Redefinir senha com token de recuperação
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [token, novaSenha]
+ *             properties:
+ *               token: { type: string }
+ *               novaSenha: { type: string }
+ */
+export async function redefinirSenha(req, res, next) {
+  try {
+    await authService.resetPassword(req.body.token, req.body.novaSenha);
+    return successResponse(res, null, 'Senha redefinida com sucesso. Faça login com a nova senha.');
+  } catch (error) {
+    return next(error);
+  }
+}

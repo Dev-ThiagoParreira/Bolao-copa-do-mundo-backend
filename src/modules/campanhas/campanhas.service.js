@@ -10,7 +10,19 @@ function validatePeriodo(dtInicio, dtFim) {
   }
 }
 
+export async function encerrarCampanhasVencidas() {
+  return prisma.campanha.updateMany({
+    where: {
+      status: 'ABERTA',
+      dtFim: { lt: new Date() },
+    },
+    data: { status: 'ENCERRADA' },
+  });
+}
+
 export async function list() {
+  await encerrarCampanhasVencidas();
+
   return prisma.campanha.findMany({
     include: {
       tipoCampanha: true,
@@ -21,6 +33,8 @@ export async function list() {
 }
 
 export async function getById(id) {
+  await encerrarCampanhasVencidas();
+
   const campanha = await prisma.campanha.findUnique({
     where: { id },
     include: {
@@ -62,6 +76,10 @@ export async function create(data) {
       nome,
       timeA,
       timeB,
+      fase: data.fase,
+      observacao: data.observacao,
+      placarTimeA: data.placarTimeA,
+      placarTimeB: data.placarTimeB,
       codigoCampanha: data.codigoCampanha,
       taxaOperacional: data.taxaOperacional,
       valorBolao: data.valorBolao,
@@ -143,6 +161,41 @@ export async function definirResultadoFinal(campanhaId, opcaoId) {
   ]);
 
   return getById(campanhaId);
+}
+
+export async function getGanhadores(campanhaId) {
+  const campanha = await getById(campanhaId);
+
+  const opcaoVencedora = campanha.opcoes.find((opcao) => opcao.ehResultadoFinal);
+
+  if (!opcaoVencedora) {
+    return {
+      campanha,
+      opcaoVencedora: null,
+      ganhadores: [],
+    };
+  }
+
+  const apostas = await prisma.aposta.findMany({
+    where: {
+      campanhaOpcaoId: opcaoVencedora.id,
+      status: 'CONFIRMADA',
+    },
+    include: {
+      usuario: { select: { id: true, nome: true, email: true } },
+    },
+    orderBy: { dtCriacao: 'asc' },
+  });
+
+  return {
+    campanha,
+    opcaoVencedora,
+    ganhadores: apostas.map((aposta) => ({
+      apostaId: aposta.id,
+      usuario: aposta.usuario,
+      dtCriacao: aposta.dtCriacao,
+    })),
+  };
 }
 
 export function campanhaAbertaParaAposta(campanha) {

@@ -98,3 +98,20 @@ export async function definirResultadoFinal(req, res, next) {
     return next(error);
   }
 }
+
+/**
+ * @swagger
+ * /campanhas/{id}/ganhadores:
+ *   get:
+ *     tags: [Campanhas]
+ *     summary: Listar ganhadores da campanha (quem acertou o resultado)
+ *     security: []
+ */
+export async function ganhadores(req, res, next) {
+  try {
+    const data = await service.getGanhadores(Number(req.params.id));
+    return successResponse(res, data, 'Ganhadores listados com sucesso');
+  } catch (error) {
+    return next(error);
+  }
+}

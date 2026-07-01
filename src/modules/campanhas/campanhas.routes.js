@@ -15,6 +15,7 @@ const router = Router();
 
 router.get('/', controller.list);
 router.get('/:campanhaId/opcoes', validate(campanhaParamSchema), opcoesController.listByCampanha);
+router.get('/:id/ganhadores', validate(idParamSchema), controller.ganhadores);
 router.get('/:id', validate(idParamSchema), controller.getById);
 
 router.use(authenticate, authorize('ADMIN'));

@@ -11,7 +11,7 @@ const options = {
     },
     servers: [
       {
-        url: `http://localhost:${env.port}`,
+        url: `http://localhost:${env.port}/api`,
         description: 'Servidor local',
       },
     ],

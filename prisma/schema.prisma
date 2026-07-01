@@ -50,6 +50,10 @@ model Campanha {
   nome             String
   timeA            String?        @map("time_a")
   timeB            String?        @map("time_b")
+  fase             String?
+  placarTimeA      Int?           @map("placar_time_a")
+  placarTimeB      Int?           @map("placar_time_b")
+  observacao       String?
   dtInicio         DateTime       @map("dt_inicio")
   dtFim            DateTime       @map("dt_fim")
   taxaOperacional  Decimal        @map("taxa_operacional") @db.Decimal(10, 2)
@@ -78,15 +82,17 @@ model CampanhaOpcao {
 }
 
 model Usuario {
-  id          Int         @id @default(autoincrement())
-  nome        String
-  cpf         String      @unique
-  email       String      @unique
-  telefone    String?
-  tipoUsuario TipoUsuario @default(USUARIO) @map("tipo_usuario")
-  senha       String
-  status      StatusGeral @default(ATIVO)
-  apostas     Aposta[]
+  id                 Int         @id @default(autoincrement())
+  nome               String
+  cpf                String      @unique
+  email              String      @unique
+  telefone           String?
+  tipoUsuario        TipoUsuario @default(USUARIO) @map("tipo_usuario")
+  senha              String
+  status             StatusGeral @default(ATIVO)
+  resetToken         String?     @map("reset_token")
+  resetTokenExpiraEm DateTime?   @map("reset_token_expira_em")
+  apostas            Aposta[]
 
   @@map("usuario")
 }
